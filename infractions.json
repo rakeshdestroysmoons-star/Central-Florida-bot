@@ -1,0 +1,81 @@
+{
+  "1544469419915485355": {
+    "targetId": "505892258156118026",
+    "moderatorTag": "yoriichi71207201",
+    "moderatorAvatar": "https://cdn.discordapp.com/avatars/1424631815175405643/a9ea9e4f42174e1fc66a9e1cc80164da.webp",
+    "infraction": "Termination",
+    "reason": "Test",
+    "appealable": "Yes",
+    "notes": "",
+    "durationOrRank": "",
+    "timestamp": 1788300605,
+    "guildId": "1487589357014614149",
+    "revoked": true,
+    "revokeReason": ""
+  },
+  "1544469421630824470": {
+    "targetId": "505892258156118026",
+    "moderatorTag": "yoriichi71207201",
+    "moderatorAvatar": "https://cdn.discordapp.com/avatars/1424631815175405643/a9ea9e4f42174e1fc66a9e1cc80164da.webp",
+    "infraction": "Termination",
+    "reason": "Test",
+    "appealable": "Yes",
+    "notes": "",
+    "durationOrRank": "",
+    "timestamp": 1788300605,
+    "guildId": "1487589357014614149",
+    "channelId": "1507867013274538066"
+  },
+  "1544469615063605300": {
+    "targetId": "505892258156118026",
+    "moderatorTag": "yoriichi71207201",
+    "moderatorAvatar": "https://cdn.discordapp.com/avatars/1424631815175405643/a9ea9e4f42174e1fc66a9e1cc80164da.webp",
+    "infraction": "Demotion",
+    "reason": "Test",
+    "appealable": "Yes",
+    "notes": "",
+    "durationOrRank": "",
+    "timestamp": 1788300651,
+    "guildId": "1487589357014614149"
+  },
+  "1544469616850370633": {
+    "targetId": "505892258156118026",
+    "moderatorTag": "yoriichi71207201",
+    "moderatorAvatar": "https://cdn.discordapp.com/avatars/1424631815175405643/a9ea9e4f42174e1fc66a9e1cc80164da.webp",
+    "infraction": "Demotion",
+    "reason": "Test",
+    "appealable": "Yes",
+    "notes": "",
+    "durationOrRank": "Administrator",
+    "timestamp": 1788300652,
+    "guildId": "1487589357014614149",
+    "channelId": "1507867013274538066"
+  },
+  "1544469742100938783": {
+    "targetId": "505892258156118026",
+    "moderatorTag": "yoriichi71207201",
+    "moderatorAvatar": "https://cdn.discordapp.com/avatars/1424631815175405643/a9ea9e4f42174e1fc66a9e1cc80164da.webp",
+    "infraction": "Suspension",
+    "reason": "Test",
+    "appealable": "Yes",
+    "notes": "",
+    "durationOrRank": "",
+    "timestamp": 1788300682,
+    "guildId": "1487589357014614149"
+  },
+  "1544469743971602494": {
+    "targetId": "505892258156118026",
+    "moderatorTag": "yoriichi71207201",
+    "moderatorAvatar": "https://cdn.discordapp.com/avatars/1424631815175405643/a9ea9e4f42174e1fc66a9e1cc80164da.webp",
+    "infraction": "Suspension",
+    "reason": "Test",
+    "appealable": "Yes",
+    "notes": "",
+    "durationOrRank": "3d",
+    "timestamp": 1788300682,
+    "guildId": "1487589357014614149",
+    "channelId": "1507867013274538066",
+    "revoked": true,
+    "revokeReason": ""
+  }
+}

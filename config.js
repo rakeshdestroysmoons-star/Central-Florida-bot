@@ -44,6 +44,7 @@ module.exports = {
   highRankRoleId: process.env.HIGH_RANK_ROLE_ID || null,
   trainingTeamRoleId: process.env.TRAINING_TEAM_ROLE_ID || null,
   administrativeLeaveRoleId: process.env.ADMINISTRATIVE_LEAVE_ROLE_ID || null,
+  managementRoleId: process.env.MANAGEMENT_ROLE_ID || null,
 
   // ERLC / PRC API
   erlcServerKey: process.env.PRC_SERVER_KEY ? process.env.PRC_SERVER_KEY.trim() : null,

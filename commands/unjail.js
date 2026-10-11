@@ -21,7 +21,7 @@ module.exports = {
           name: 'unjail',
           description: 'Unjails the mentioned user',
           syntax: '-unjail (user) (reason)',
-          example: '-unjail jonathan He cool bruh',
+          example: '-unjail yoriichu mb bruh',
         })],
       });
     }

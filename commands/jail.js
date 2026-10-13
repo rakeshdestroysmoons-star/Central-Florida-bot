@@ -20,7 +20,7 @@ module.exports = {
           name: 'jail',
           description: 'Jails the mentioned user',
           syntax: '-jail (member) (reason)',
-          example: '-jail jonathan Being weird',
+          example: '-jail yoriichi punk',
         })],
       });
     }

@@ -1,5 +1,7 @@
 require('dotenv').config();
 
+const num = (value, fallback) => (Number(value) > 0 ? Number(value) : fallback);
+
 module.exports = {
   // Core bot
   prefix: process.env.PREFIX || '-',
@@ -29,8 +31,9 @@ module.exports = {
   staffSuggestionsChannelId: process.env.STAFF_SUGGESTIONS_CHANNEL_ID || null,
 
   // Ticket system (channels created by ticketbot.xyz under these categories)
-  managementTicketsCategoryId: process.env.MANAGEMENT_TICKETS_CATEGORY_ID || null,
+  affairsTicketsCategoryId: process.env.AFFAIRS_TICKETS_CATEGORY_ID || null,
   generalTicketsCategoryId: process.env.GENERAL_TICKETS_CATEGORY_ID || null,
+  commandTicketsCategoryId: process.env.COMMAND_TICKETS_CATEGORY_ID || null,
 
   // Staff review / application commands
   staffReviewChannelId: process.env.STAFF_REVIEW_CHANNEL_ID || null,
@@ -51,10 +54,10 @@ module.exports = {
 
   // Session commands
   sessionPingRoleId: process.env.SESSION_PING_ROLE_ID || null,
-  serverName: process.env.SERVER_NAME || 'Florida State Roleplay',
-  joinCode: process.env.JOIN_CODE || 'florida',
+  serverName: process.env.SERVER_NAME || "Orange County Sheriff's Office",
+  joinCode: process.env.JOIN_CODE || 'ocso',
   joinRequirements: process.env.JOIN_REQUIREMENTS || 'None',
-  communityName: process.env.COMMUNITY_NAME || 'Florida State Roleplay',
+  communityName: process.env.COMMUNITY_NAME || "Orange County Sheriff's Office",
 
   // Custom emoji mentions, e.g. <a:RedLoading:123456789012345678>
   emojiRedLoading: process.env.EMOJI_RED_LOADING || '🔴',
@@ -66,4 +69,42 @@ module.exports = {
 
   // How often (ms) to poll the ERLC API for live queue/player stats. 1 minute.
   erlcPollIntervalMs: 60 * 1000,
+
+  // ---------- SECURITY ----------
+  // Security alerts go to this channel AND to logChannelId (if both are set).
+  securityLogChannelId: process.env.SECURITY_LOG_CHANNEL_ID || null,
+
+  // SAFETY SWITCH. While true, nobody gets banned/kicked - alerts only say what WOULD happen.
+  securityDryRun: process.env.SECURITY_DRY_RUN !== 'false',
+
+  // Users the security features never touch (the bot itself and the server owner are always exempt).
+  securityExemptUserIds: (process.env.SECURITY_EXEMPT_USER_IDS || '')
+    .split(',')
+    .map(id => id.trim())
+    .filter(Boolean),
+
+  security: {
+    raid: {
+      joinThreshold: num(process.env.RAID_JOIN_THRESHOLD, 8),
+      joinWindowMs: num(process.env.RAID_JOIN_WINDOW_SECONDS, 10) * 1000,
+      raidModeMs: num(process.env.RAID_MODE_MINUTES, 5) * 60 * 1000,
+      autoLockdown: process.env.RAID_AUTO_LOCKDOWN === 'true',
+    },
+    spam: {
+      messageThreshold: num(process.env.SPAM_MESSAGE_THRESHOLD, 7),
+      windowMs: num(process.env.SPAM_WINDOW_SECONDS, 5) * 1000,
+      mentionThreshold: num(process.env.SPAM_MENTION_THRESHOLD, 5), // unique mentions in ONE message
+      mentionWindowMs: 10 * 1000,
+      mentionWindowTotal: 8, // unique mentions across the mention window
+      deleteMessageSeconds: 60 * 60, // how much of the spammer's history gets wiped on ban (1 hour)
+    },
+    nuke: {
+      windowMs: num(process.env.NUKE_WINDOW_SECONDS, 60) * 1000,
+      ignoreBots: true, // other bots (ticketbot etc.) are never punished
+      // The count at which the executor gets KICKED:
+      roleDeleteTrigger: 4,    // more than 3 roles deleted
+      channelTrigger: 3,       // more than 2 channels deleted or moved
+      permChangeTrigger: 3,    // permissions changed on 3+ channels
+    },
+  },
 };

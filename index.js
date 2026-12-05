@@ -17,11 +17,7 @@ const { getSuggestion, toggleVote: toggleSuggestionVote, markReviewed } = requir
 const { buildSuggestionEmbed, buildSuggestionButtons } = require('./utils/suggestionEmbed');
 const { hasRankOrHigher } = require('./utils/rankCheck');
 const { getNextTicketNumber } = require('./utils/ticketStore');
-const {
-  buildTicketNumberMessage,
-  buildReasonResponseEmbed,
-  getTicketTypeByCategoryId,
-} = require('./utils/ticketEmbeds');
+const { buildIntroMessage, buildTicketNumberMessage, buildReasonResponseEmbed } = require('./utils/ticketEmbeds');
 const erlcClient = require('./utils/erlcClient');
 const erlcStats = require('./utils/erlcStats');
 const { handleJoin } = require('./utils/antiRaid');
@@ -143,10 +139,11 @@ async function maybePostTicketIntro(channel) {
   if (!channel.isTextBased?.()) return;
   if (postedTicketChannels.has(channel.id)) return;
 
-  // Figure out which of the three ticket types (affairs / general / command) this channel's category is
-  const ticketType = getTicketTypeByCategoryId(channel.parentId);
+  const isTicketChannel =
+    channel.parentId === config.managementTicketsCategoryId ||
+    channel.parentId === config.generalTicketsCategoryId;
 
-  if (!ticketType) {
+  if (!isTicketChannel) {
     console.log(`Channel created/updated: #${channel.name} (parent: ${channel.parentId ?? 'none'}) - doesn't match a configured ticket category, skipping.`);
     return;
   }
@@ -156,7 +153,7 @@ async function maybePostTicketIntro(channel) {
 
   // Small delay so this lands below Ticket Bot's own intro message instead of racing it
   setTimeout(() => {
-    channel.send(buildTicketNumberMessage(ticketNumber, ticketType)).catch(err => console.error('Failed to send ticket number message:', err.message));
+    channel.send(buildTicketNumberMessage(ticketNumber)).catch(err => console.error('Failed to send ticket number message:', err.message));
   }, 3000);
 }
 
@@ -449,10 +446,8 @@ client.on(Events.InteractionCreate, async interaction => {
   }
 
   if (interaction.isStringSelectMenu()) {
-    // customId looks like "ticket_reason_select:affairs" / ":general" / ":command"
-    if (interaction.customId.startsWith('ticket_reason_select')) {
-      const [, typeKey] = interaction.customId.split(':');
-      const embed = buildReasonResponseEmbed(typeKey, interaction.values[0]);
+    if (interaction.customId === 'ticket_reason_select') {
+      const embed = buildReasonResponseEmbed(interaction.values[0]);
       if (!embed) {
         return interaction.reply({ content: 'Unknown ticket reason.', flags: MessageFlags.Ephemeral });
       }
@@ -541,7 +536,7 @@ client.on(Events.InteractionCreate, async interaction => {
 });
 
 client.once(Events.ClientReady, readyClient => {
-  console.log(`${config.communityName} bot logged in as ${readyClient.user.tag}`);
+  console.log(`Florida Management logged in as ${readyClient.user.tag}`);
   console.log(`Prefix: ${config.prefix}`);
   startCleanupInterval();
 

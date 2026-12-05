@@ -24,9 +24,8 @@ function primeChannelCache(client) {
 
 function ticketCategoryIds() {
   return [
-    config.affairsTicketsCategoryId,
+    config.managementTicketsCategoryId,
     config.generalTicketsCategoryId,
-    config.commandTicketsCategoryId,
   ].filter(Boolean);
 }
 

@@ -17,9 +17,16 @@ const { getSuggestion, toggleVote: toggleSuggestionVote, markReviewed } = requir
 const { buildSuggestionEmbed, buildSuggestionButtons } = require('./utils/suggestionEmbed');
 const { hasRankOrHigher } = require('./utils/rankCheck');
 const { getNextTicketNumber } = require('./utils/ticketStore');
-const { buildIntroMessage, buildTicketNumberMessage, buildReasonResponseEmbed } = require('./utils/ticketEmbeds');
+const {
+  buildTicketNumberMessage,
+  buildReasonResponseEmbed,
+  getTicketTypeByCategoryId,
+} = require('./utils/ticketEmbeds');
 const erlcClient = require('./utils/erlcClient');
 const erlcStats = require('./utils/erlcStats');
+const { handleJoin } = require('./utils/antiRaid');
+const { handleMessage: handleSpam } = require('./utils/antiSpam');
+const { handleAuditEntry, trackChannel, primeChannelCache } = require('./utils/antiNuke');
 
 const client = new Client({
   intents: [
@@ -136,11 +143,10 @@ async function maybePostTicketIntro(channel) {
   if (!channel.isTextBased?.()) return;
   if (postedTicketChannels.has(channel.id)) return;
 
-  const isTicketChannel =
-    channel.parentId === config.managementTicketsCategoryId ||
-    channel.parentId === config.generalTicketsCategoryId;
+  // Figure out which of the three ticket types (affairs / general / command) this channel's category is
+  const ticketType = getTicketTypeByCategoryId(channel.parentId);
 
-  if (!isTicketChannel) {
+  if (!ticketType) {
     console.log(`Channel created/updated: #${channel.name} (parent: ${channel.parentId ?? 'none'}) - doesn't match a configured ticket category, skipping.`);
     return;
   }
@@ -150,14 +156,33 @@ async function maybePostTicketIntro(channel) {
 
   // Small delay so this lands below Ticket Bot's own intro message instead of racing it
   setTimeout(() => {
-    channel.send(buildTicketNumberMessage(ticketNumber)).catch(err => console.error('Failed to send ticket number message:', err.message));
+    channel.send(buildTicketNumberMessage(ticketNumber, ticketType)).catch(err => console.error('Failed to send ticket number message:', err.message));
   }, 3000);
 }
 
-client.on(Events.ChannelCreate, channel => maybePostTicketIntro(channel));
-client.on(Events.ChannelUpdate, (oldChannel, newChannel) => maybePostTicketIntro(newChannel));
+client.on(Events.ChannelCreate, channel => {
+  trackChannel(channel);
+  maybePostTicketIntro(channel);
+});
+
+client.on(Events.ChannelUpdate, (oldChannel, newChannel) => {
+  trackChannel(newChannel);
+  maybePostTicketIntro(newChannel);
+});
+
+// Anti-nuke: watches the audit log for mass role/channel destruction.
+client.on(Events.GuildAuditLogEntryCreate, (entry, guild) => {
+  handleAuditEntry(entry, guild).catch(err => console.error('[security] Anti-nuke check failed:', err.message));
+});
 
 client.on(Events.GuildMemberAdd, async member => {
+  // Anti-raid check comes first - if they got banned, skip welcome/log messages.
+  const raidBanned = await handleJoin(member).catch(err => {
+    console.error('[security] Anti-raid check failed:', err.message);
+    return false;
+  });
+  if (raidBanned) return;
+
   if (config.welcomeChannelId) {
     const welcomeChannel = member.guild.channels.cache.get(config.welcomeChannelId)
       ?? await member.guild.channels.fetch(config.welcomeChannelId).catch(() => null);
@@ -230,6 +255,14 @@ client.on(Events.GuildMemberRemove, async member => {
 client.on(Events.MessageCreate, async message => {
   if (message.author.bot) return;
   if (!message.guild) return;
+
+  // Anti-spam runs on EVERY message, not just commands.
+  const spamCaught = await handleSpam(message).catch(err => {
+    console.error('[security] Anti-spam check failed:', err.message);
+    return false;
+  });
+  if (spamCaught) return;
+
   if (!message.content.startsWith(config.prefix)) return;
 
   const args = message.content.slice(config.prefix.length).trim().split(/\s+/);
@@ -416,8 +449,10 @@ client.on(Events.InteractionCreate, async interaction => {
   }
 
   if (interaction.isStringSelectMenu()) {
-    if (interaction.customId === 'ticket_reason_select') {
-      const embed = buildReasonResponseEmbed(interaction.values[0]);
+    // customId looks like "ticket_reason_select:affairs" / ":general" / ":command"
+    if (interaction.customId.startsWith('ticket_reason_select')) {
+      const [, typeKey] = interaction.customId.split(':');
+      const embed = buildReasonResponseEmbed(typeKey, interaction.values[0]);
       if (!embed) {
         return interaction.reply({ content: 'Unknown ticket reason.', flags: MessageFlags.Ephemeral });
       }
@@ -506,9 +541,15 @@ client.on(Events.InteractionCreate, async interaction => {
 });
 
 client.once(Events.ClientReady, readyClient => {
-  console.log(`Florida Management logged in as ${readyClient.user.tag}`);
+  console.log(`${config.communityName} bot logged in as ${readyClient.user.tag}`);
   console.log(`Prefix: ${config.prefix}`);
   startCleanupInterval();
+
+  // Anti-nuke needs to know every channel's category up front (so deleted ticket channels can be recognised).
+  primeChannelCache(readyClient);
+  console.log(config.securityDryRun
+    ? '⚠️  SECURITY_DRY_RUN is ON — anti-raid/spam/nuke will only LOG what they would do. Set SECURITY_DRY_RUN=false in .env once tested.'
+    : '🔴 SECURITY_DRY_RUN is OFF — anti-raid/spam/nuke will actively ban/kick.');
 
   if (config.erlcServerKey) {
     setInterval(async () => {

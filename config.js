@@ -31,9 +31,8 @@ module.exports = {
   staffSuggestionsChannelId: process.env.STAFF_SUGGESTIONS_CHANNEL_ID || null,
 
   // Ticket system (channels created by ticketbot.xyz under these categories)
-  affairsTicketsCategoryId: process.env.AFFAIRS_TICKETS_CATEGORY_ID || null,
+  managementTicketsCategoryId: process.env.MANAGEMENT_TICKETS_CATEGORY_ID || null,
   generalTicketsCategoryId: process.env.GENERAL_TICKETS_CATEGORY_ID || null,
-  commandTicketsCategoryId: process.env.COMMAND_TICKETS_CATEGORY_ID || null,
 
   // Staff review / application commands
   staffReviewChannelId: process.env.STAFF_REVIEW_CHANNEL_ID || null,
@@ -54,10 +53,10 @@ module.exports = {
 
   // Session commands
   sessionPingRoleId: process.env.SESSION_PING_ROLE_ID || null,
-  serverName: process.env.SERVER_NAME || "Orange County Sheriff's Office",
-  joinCode: process.env.JOIN_CODE || 'ocso',
+  serverName: process.env.SERVER_NAME || 'Florida State Roleplay',
+  joinCode: process.env.JOIN_CODE || 'florida',
   joinRequirements: process.env.JOIN_REQUIREMENTS || 'None',
-  communityName: process.env.COMMUNITY_NAME || "Orange County Sheriff's Office",
+  communityName: process.env.COMMUNITY_NAME || 'Florida State Roleplay',
 
   // Custom emoji mentions, e.g. <a:RedLoading:123456789012345678>
   emojiRedLoading: process.env.EMOJI_RED_LOADING || '🔴',
